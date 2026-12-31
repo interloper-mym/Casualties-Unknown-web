@@ -1,10 +1,9 @@
 # Casualties: Unknown, in your browser
 
 An unofficial web port of **Casualties: Unknown** (v1.1.0) by **Orsoniks**. The whole game is in one HTML file: nothing to install, and no server needed.
+> **Content warning:** the game contains depictions of violence, self harm and general misery. Some content may affect photosensitive players.
 
 ![The title screen of the web port](docs/title.jpg)
-
-> **Content warning:** the game contains depictions of violence, self harm and general misery. Some content may affect photosensitive players.
 
 ## Play
 
