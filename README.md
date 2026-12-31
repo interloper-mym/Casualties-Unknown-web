@@ -1,32 +1,61 @@
-# Casualties: Unknown, web port
+# Casualties: Unknown, in your browser
 
-Project and finished build for running **Casualties: Unknown** (v1.1.0) in a browser as a single HTML file.
+An unofficial web port of **Casualties: Unknown** (v1.1.0) by **Orsoniks**. The whole game is in one HTML file: nothing to install, and no server needed.
 
-Casualties: Unknown is made by **Orsoniks**. This is an unofficial fan port by mym, Phaaze Games ([Discord](https://discord.gg/gnndNWXZtC)).
+![The title screen of the web port](docs/title.jpg)
 
-**Keep this repository private.** It holds the whole game: art, sound, scenes and recovered game code, all belonging to Orsoniks. Do not share it or make it public without their permission.
+> **Content warning:** the game contains depictions of violence, self harm and general misery. Some content may affect photosensitive players.
 
-To play, download `CasualtiesUnknown.html` (Git LFS) and open it in a browser.
+## Play
 
-## What is here
+1. Open [`CasualtiesUnknown.html`](CasualtiesUnknown.html) and click **Download raw file** (415 MB).
+2. Open the downloaded file in a current desktop browser. It is tested in Microsoft Edge; Chrome and Firefox should work too.
 
-| File | What it does |
+"Download ZIP" may give you only a small placeholder for this file, because it is stored with Git LFS. Use the download button on the file itself, or clone with Git LFS installed.
+
+You need a computer with a mouse, a keyboard and WebGL 2. If the game does not start, turn on hardware acceleration in your browser settings.
+
+## Controls
+
+| Key | Action |
 |---|---|
-| `CasualtiesUnknown.html` | The finished game, one file |
+| WASD | Move |
+| Mouse | Aim and use |
+| Tab | Inventory |
+| R | Health view |
+| Q | Drop item |
+| Esc | Pause and save |
+
+All keys are listed under Settings → Controls.
+
+## Added in this port
+
+- **Save anywhere** from the pause menu, without ending the run
+- **Save to file** and **load from file**, to back up a run or move it to another computer
+- **Season button** on the title screen: Auto, Normal, Halloween or Holidays
+
+Saves are kept in your browser. Clearing the browser's site data deletes them, so download the runs you care about.
+
+## Build it yourself
+
+You need Windows, Git Bash, Python 3 and Unity 2022.3.31f1 with the WebGL module.
+
+```bash
+tools/build.sh
+```
+
+This builds the Unity project and packs it into `CasualtiesUnknown.html`, in the folder above the project. The Unity project was recovered from the PC version with AssetRipper.
+
+| Path | What it is |
+|---|---|
 | `Assets/`, `Packages/`, `ProjectSettings/` | The Unity project |
-| `Assets/Editor/WebBuild.cs` | Unity WebGL build settings and build command |
-| `Assets/Plugins/WebGL/WebPort.jslib` | Browser side: saving, file download and upload, clipboard, watermark |
-| `Assets/Scripts/Assembly-CSharp/WebPort.cs` | Browser versions of desktop-only calls |
-| `Assets/Scripts/Assembly-CSharp/WebPortFiles.cs` | Save anywhere, save to file, load from file, season button |
-| `tools/template.html` | The page that unpacks and starts the game |
-| `tools/pack.py` | Packs a finished WebGL build into one HTML file |
-| `tools/build.sh` | Builds with Unity, then packs (Windows, Git Bash) |
+| `Assets/Scripts/Assembly-CSharp/WebPort*.cs` | Browser saves, files and season button |
+| `Assets/Plugins/WebGL/WebPort.jslib` | The browser side of the same |
+| `tools/` | The web page, packer and build script |
 
-## How it was built
+## Credits
 
-1. The Unity project was recovered from an installed copy of the game with AssetRipper.
-2. These files were added to that project.
-3. Small edits were made to the game's own scripts so that they call this code.
-4. `tools/build.sh` built the project with Unity 2022.3.31f1 and its WebGL module, and wrote `CasualtiesUnknown.html`.
+- **Orsoniks**: Casualties: Unknown. The game, its art, sound and code belong to them. If you like it, support the original.
+- **mym, Phaaze Games**: web port. [Discord](https://discord.gg/gnndNWXZtC)
 
-The finished page needs a current browser with WebGL 2.
+This is a fan project. It is not made or endorsed by Orsoniks.
