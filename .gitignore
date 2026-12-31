@@ -1,8 +1,5 @@
-# Game files and builds stay out of this repository
 /Build/
 /Library/
 /Logs/
 /Temp/
-*.exe
-*.dll
-/CasualtiesUnknown*.html
+/UserSettings/

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: WWMRProfile
+  m_EditorClassIdentifier:
+  components:
+  - {fileID: 11400000, guid: 73235a5a578709f41b301338bd8089dd, type: 2}
+  - {fileID: 11400000, guid: 167d1cc5fe8566444811971206ddf5d4, type: 2}
+  - {fileID: 11400000, guid: 5b9c6891d97e77446b7dd7a66e97e38f, type: 2}
+  - {fileID: 11400000, guid: 6e32b6822711fd54ca070f33e5c90784, type: 2}
+  - {fileID: 11400000, guid: b0b53bbd1ed50c340be084a56d289a58, type: 2}
+  - {fileID: 11400000, guid: aec978993a7a2754ab90feab42b0c290, type: 2}
+  - {fileID: 11400000, guid: eeec050e22e1a4e449528afd62779864, type: 2}
