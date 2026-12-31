@@ -19,14 +19,21 @@ You need a computer with a mouse, a keyboard and WebGL 2. If the game does not s
 
 | Key | Action |
 |---|---|
-| WASD | Move |
-| Mouse | Aim and use |
+| A / D | Move left and right |
+| W / S | Up and down |
+| Space | Jump |
+| Left mouse | Attack |
+| Right mouse | Use an item |
+| Q | Switch hands |
+| T | Throw |
+| C | Craft |
 | Tab | Inventory |
 | R | Health view |
-| Q | Drop item |
+| X | Ragdoll |
+| 1 / 2 / 3 | Game speed |
 | Esc | Pause and save |
 
-All keys are listed under Settings → Controls.
+These are the default keys. See Settings → Controls for the rest.
 
 ## Added in this port
 
