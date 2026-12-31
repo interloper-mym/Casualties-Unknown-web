@@ -43,6 +43,8 @@ These are the default keys. See Settings → Controls for the rest.
 
 Saves are kept in your browser. Clearing the browser's site data deletes them, so download the runs you care about.
 
+Pages opened straight from Google Drive or Dropbox on a Chromebook get no browser storage. Saves then last only as long as the tab, so save to a file before closing it.
+
 ## Build it yourself
 
 You need Windows, Git Bash, Python 3 and Unity 2022.3.31f1 with the WebGL module.

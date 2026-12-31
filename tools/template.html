@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casualties: Unknown</title>
+<script>// Pages opened straight from Drive or Dropbox on a Chromebook (externalfile:) get no storage from the browser.
+// Then this stands in for localStorage and sessionStorage. It lives in window.name, so it lasts as long as the tab, reloads too.
+(()=>{const TAG='portsave1:',M={};let kept={};try{if(name.startsWith(TAG))kept=JSON.parse(name.slice(TAG.length))}catch(e){}
+const keep=()=>{const o={};for(const k in M)o[k]=Object.fromEntries(M[k]);try{name=TAG+JSON.stringify(o)}catch(e){}};
+for(const kind of['localStorage','sessionStorage']){try{if(window[kind]){window[kind].length;continue}}catch(e){}
+const m=M[kind]=new Map(Object.entries(kept[kind]||{}));
+const api={getItem:k=>m.has(k=String(k))?m.get(k):null,setItem(k,v){k=String(k);v=String(v);let n=k.length+v.length;for(const[a,b]of m)if(a!==k)n+=a.length+b.length;if(n>4e7)throw new DOMException('Storage is full','QuotaExceededError');m.set(k,v);keep()},removeItem(k){if(m.delete(String(k)))keep()},clear(){m.clear();keep()},key:i=>[...m.keys()][i]??null};
+const P=new Proxy(api,{get:(t,k)=>k==='length'?m.size:k in t?t[k]:typeof k==='string'&&m.has(k)?m.get(k):undefined,set:(t,k,v)=>(t.setItem(k,v),true),deleteProperty:(t,k)=>(t.removeItem(k),true),has:(t,k)=>k in t||m.has(k),ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(t,k)=>m.has(k)?{value:m.get(k),writable:true,enumerable:true,configurable:true}:undefined});
+Object.defineProperty(window,kind,{value:P,configurable:true});if(kind==='localStorage')window.savesInTab=true}})();
+</script>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#c9c9c9;font:14px/1.5 ui-monospace,Consolas,monospace}
 #c{display:block;width:100vw;height:100vh;outline:0;background:#000}
@@ -32,6 +42,36 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#c9c9c9;fon
     for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return u;
   };
+  const tabSaves = (IDBFS, getFS) => {
+    IDBFS.syncfs = (mount, populate, done) => {
+      try {
+        const FS = getFS(), key = "saves:" + mount.mountpoint;
+        if (populate) {
+          for (const [path, mode, time, data] of JSON.parse(localStorage.getItem(key) || "[]")) {
+            const s = data === null ? "" : atob(data), contents = new Uint8Array(s.length);
+            for (let i = 0; i < s.length; i++) contents[i] = s.charCodeAt(i);
+            IDBFS.storeLocalEntry(path, { mode, timestamp: new Date(time), contents }, e => { if (e) throw e; });
+          }
+          return done(null);
+        }
+        IDBFS.getLocalSet(mount, (err, set) => {
+          if (err) return done(err);
+          const list = Object.keys(set.entries).sort().map(path => {
+            let row;
+            IDBFS.loadLocalEntry(path, (e, x) => {
+              if (e) throw e;
+              let s = null;
+              if (x.contents) { s = ""; for (let i = 0; i < x.contents.length; i += 32766) s += btoa(String.fromCharCode.apply(null, x.contents.subarray(i, i + 32766))); }
+              row = [path, x.mode, +x.timestamp, s];
+            });
+            return row;
+          });
+          localStorage.setItem(key, JSON.stringify(list));
+          done(null);
+        });
+      } catch (e) { done(e); }
+    };
+  };
   try {
     if (!window.DecompressionStream) throw new Error("This browser is too old. Use a current version of Chrome, Edge or Firefox.");
     if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL 2 is unavailable. Turn on hardware acceleration in your browser settings.");
@@ -51,20 +91,39 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#c9c9c9;fon
       return URL.createObjectURL(new Blob([blob], { type }));
     };
     const loaderUrl = await file("loader", "text/javascript");
-    const frameworkUrl = await file("framework", "text/javascript");
+    let frameworkUrl = await file("framework", "text/javascript");
+    // No browser storage on this page: keep the save folder in the tab instead.
+    if (window.savesInTab) {
+      const text = await (await fetch(frameworkUrl)).text(), mark = 'var FS={root:null,mounts:[]';
+      if (text.split(mark).length === 2) {
+        URL.revokeObjectURL(frameworkUrl);
+        frameworkUrl = URL.createObjectURL(new Blob([text.replace(mark, () => "(" + tabSaves + ")(IDBFS,()=>FS);" + mark)], { type: "text/javascript" }));
+      }
+    }
+    // Pages opened from Drive or Dropbox on a Chromebook have an address that relative links cannot use.
+    let streamingAssetsUrl = "StreamingAssets";
+    try { new URL(streamingAssetsUrl, document.URL); } catch { streamingAssetsUrl = "https://localhost/StreamingAssets"; }
     const codeUrl = await file("wasm", "application/wasm");
     const dataUrl = await file("data", "application/octet-stream");
     progress(0.5, "Starting…");
     await new Promise((ok, no) => { const s = document.createElement("script"); s.src = loaderUrl; s.onload = ok; s.onerror = () => no(new Error("Could not start the game loader.")); document.body.append(s); });
     canvas.addEventListener("contextmenu", e => e.preventDefault());
     window.unity = await createUnityInstance(canvas, {
-      dataUrl, frameworkUrl, codeUrl, streamingAssetsUrl: "StreamingAssets",
+      dataUrl, frameworkUrl, codeUrl, streamingAssetsUrl,
       companyName: "Orsoniks", productName: "CasualtiesUnknown", productVersion: "1.1.0",
       matchWebGLToCanvasSize: true, autoSyncPersistentDataPath: true,
       showBanner: (m, t) => { console[t === "error" ? "error" : "warn"](m); if (t === "error") fail(m); }
     }, p => progress(0.5 + 0.5 * p));
     for (const u of [loaderUrl, frameworkUrl, codeUrl, dataUrl]) URL.revokeObjectURL(u);
     $("load").style.display = "none";
+    if (window.savesInTab) {
+      const note = document.createElement("div");
+      note.id = "tabsave"; note.setAttribute("role", "status");
+      note.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2;max-width:min(620px,90vw);background:#111;color:#eee;border:1px solid #777;padding:10px 14px;cursor:pointer";
+      note.textContent = "This page cannot keep saves after you close it. Save your game to a file before you leave. To keep saves for good, copy the game to My files, Downloads, and open it from there. Click to hide.";
+      note.onclick = () => { note.remove(); canvas.focus(); };
+      document.body.append(note); setTimeout(() => note.remove(), 20000);
+    }
     // Ctrl is the game's "alt view" key and W is "up": together they close a browser tab.
     window.addEventListener("beforeunload", e => { if (!window.webportLeaving) { e.preventDefault(); e.returnValue = ""; } });
     document.addEventListener("fullscreenchange", () => {
