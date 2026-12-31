@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casualties: Unknown</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#c9c9c9;font:14px/1.5 ui-monospace,Consolas,monospace}
+#c{display:block;width:100vw;height:100vh;outline:0;background:#000}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000}
+#load h1{margin:0;font-size:20px;font-weight:400;letter-spacing:.08em;color:#eee}
+#bar{width:min(360px,70vw);height:6px;border:1px solid #555;padding:2px}
+#fill{height:100%;width:0;background:#b3261e}
+#msg{max-width:70ch;padding:0 20px;text-align:center;white-space:pre-wrap}
+#port{position:fixed;left:12px;bottom:12px;z-index:1;background:#fff;color:#000;padding:10px;text-align:center;width:min(240px,26vw);box-sizing:border-box;font:14px/1.5 system-ui,sans-serif}
+#port img{width:100%}
+#port[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="load"><h1>CASUALTIES: UNKNOWN</h1><div id="bar"><div id="fill"></div></div><div id="msg" role="status">Unpacking…</div></div>
+<div id="port"><img src="<!--WATERMARK-->" alt="Phaaze Games"><div>Game ported to web by mym 30 December 2026 Phaaze Games.</div><a href="https://discord.gg/gnndNWXZtC" target="_blank" rel="noopener">discord.gg/gnndNWXZtC</a></div>
+<!--CHUNKS-->
+<script>
+(async () => {
+  const $ = id => document.getElementById(id), canvas = $("c");
+  const progress = (f, m) => { $("fill").style.width = Math.round(f * 100) + "%"; if (m) $("msg").textContent = m; };
+  const fail = m => { $("load").style.display = "flex"; $("bar").style.display = "none"; $("msg").textContent = m; };
+  const decode = Uint8Array.fromBase64 ? s => Uint8Array.fromBase64(s) : s => {
+    const b = atob(s), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  };
+  try {
+    if (!window.DecompressionStream) throw new Error("This browser is too old. Use a current version of Chrome, Edge or Firefox.");
+    if (!document.createElement("canvas").getContext("webgl2")) throw new Error("WebGL 2 is unavailable. Turn on hardware acceleration in your browser settings.");
+    const total = document.querySelectorAll("script[data-f]").length;
+    let n = 0;
+    const file = async (name, type) => {
+      const parts = [...document.querySelectorAll(`script[data-f="${name}"]`)];
+      let i = 0;
+      const src = new ReadableStream({ pull(k) {
+        if (i === parts.length) return k.close();
+        k.enqueue(decode(parts[i].textContent.trim()));
+        parts[i++].remove();
+        progress(0.5 * ++n / total);
+        return new Promise(r => setTimeout(r));
+      } });
+      const blob = await new Response(src.pipeThrough(new DecompressionStream("gzip"))).blob();
+      return URL.createObjectURL(new Blob([blob], { type }));
+    };
+    const loaderUrl = await file("loader", "text/javascript");
+    const frameworkUrl = await file("framework", "text/javascript");
+    const codeUrl = await file("wasm", "application/wasm");
+    const dataUrl = await file("data", "application/octet-stream");
+    progress(0.5, "Starting…");
+    await new Promise((ok, no) => { const s = document.createElement("script"); s.src = loaderUrl; s.onload = ok; s.onerror = () => no(new Error("Could not start the game loader.")); document.body.append(s); });
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+    window.unity = await createUnityInstance(canvas, {
+      dataUrl, frameworkUrl, codeUrl, streamingAssetsUrl: "StreamingAssets",
+      companyName: "Orsoniks", productName: "CasualtiesUnknown", productVersion: "1.1.0",
+      matchWebGLToCanvasSize: true, autoSyncPersistentDataPath: true,
+      showBanner: (m, t) => { console[t === "error" ? "error" : "warn"](m); if (t === "error") fail(m); }
+    }, p => progress(0.5 + 0.5 * p));
+    for (const u of [loaderUrl, frameworkUrl, codeUrl, dataUrl]) URL.revokeObjectURL(u);
+    $("load").style.display = "none";
+    // Ctrl is the game's "alt view" key and W is "up": together they close a browser tab.
+    window.addEventListener("beforeunload", e => { if (!window.webportLeaving) { e.preventDefault(); e.returnValue = ""; } });
+    document.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement) navigator.keyboard?.lock?.().catch(() => {}); else navigator.keyboard?.unlock?.();
+    });
+    canvas.focus();
+  } catch (e) { console.error(e); fail("Could not start: " + (e && e.message || e)); }
+})();
+</script>
+</body>
+</html>
