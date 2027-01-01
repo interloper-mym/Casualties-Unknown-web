@@ -423,9 +423,65 @@ public class PreRunScript : MonoBehaviour
 		}
 		HandleRunScreen();
 		HandleCharacterSelect();
+		HandleCheat();
 		bool onTitle = !startedLoading && !quitting && cover.color.a < 0.5f && !contentWarning.activeSelf && !runSettingsScreen.activeSelf && !tutorialWarning.activeSelf && !creditsScreen.activeSelf && !saveMenu.gameObject.activeSelf && !ScrollableText.textExists && !SettingsMenu.instance && !GlobalDark.main.IsDarkening();
 		WebPort.ShowWatermark(onTitle);
 		seasonButton.SetActive(onTitle);
+	}
+
+	/// Web port: up up down down left right left right B A unlocks every character.
+	private static readonly KeyCode[] CheatKeys = { KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.B, KeyCode.A };
+
+	private string cheatTyped = "";
+
+	private void HandleCheat()
+	{
+		if (!Input.anyKeyDown)
+		{
+			return;
+		}
+		int key = Array.FindIndex(CheatKeys, Input.GetKeyDown);
+		cheatTyped = (key < 0) ? "" : cheatTyped + "UDLRBA"[key];
+		if (cheatTyped.EndsWith("UUDDLRLRBA"))
+		{
+			cheatTyped = "";
+			UnlockCharacters();
+		}
+	}
+
+	private void UnlockCharacters()
+	{
+		for (int i = 1; i < charImages.Count; i++)
+		{
+			PlayerPrefs.SetInt("wonchar" + (i - 1), 1);
+			charImages[i].GetComponent<Button>().interactable = true;
+			foreach (UITooltip tip in charImages[i].GetComponents<UITooltip>())
+			{
+				if (tip.tipName == Locale.GetOther("characterunlock"))
+				{
+					Destroy(tip);
+				}
+			}
+		}
+		WebPort.Sync();
+		PlayerCamera.PlayUISound("unlock");
+		StartCoroutine(ShowCheatMessage());
+	}
+
+	private IEnumerator ShowCheatMessage()
+	{
+		TextMeshProUGUI text = new GameObject("CheatMessage", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+		text.transform.SetParent(mainCanvas.transform, worldPositionStays: false);
+		text.rectTransform.anchorMin = text.rectTransform.anchorMax = text.rectTransform.pivot = new Vector2(0.5f, 1f);
+		text.rectTransform.anchoredPosition = new Vector2(0f, -24f);
+		text.rectTransform.sizeDelta = new Vector2(900f, 60f);
+		text.font = versionText.font;
+		text.fontSize = 36f;
+		text.alignment = TextAlignmentOptions.Center;
+		text.raycastTarget = false;
+		text.text = "All characters unlocked!";
+		yield return new WaitForSecondsRealtime(4f);
+		Destroy(text.gameObject);
 	}
 
 	private void OnDestroy()

@@ -39,6 +39,7 @@ These are the default keys. See Settings → Controls for the rest.
 - **Save anywhere** from the pause menu, without ending the run
 - **Save to file** and **load from file**, to back up a run or move it to another computer
 - **Season button** on the title screen: Auto, Normal, Halloween or Holidays
+- **Cheat code** on the title screen: ↑ ↑ ↓ ↓ ← → ← → B A unlocks every character
 
 Saves are kept in your browser. Clearing the browser's site data deletes them, so download the runs you care about.
 
